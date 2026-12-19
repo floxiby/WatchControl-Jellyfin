@@ -1,6 +1,10 @@
-# Watch Control 0.1.3 TEST
+# Watch Control 1.0.0
 
 Plugin serveur Jellyfin 12.4.0 (ABI 12.4.0.0, .NET 10), auteur affiché : floxiby.
+
+## Version 1.0.0
+
+Première publication stable, fondée sur la version 0.1.3 TEST. Le GUID, le stockage et les contrats d’API restent inchangés.
 
 ## Nouveautés 0.1.3
 
@@ -17,15 +21,24 @@ Plugin serveur Jellyfin 12.4.0 (ABI 12.4.0.0, .NET 10), auteur affiché : floxib
 - Confirmation de retrait simplifiée.
 - Nouvelle API GET pour les autres plugins, avec isolation par compte.
 
-## Téléchargement
+## Installation depuis le catalogue Jellyfin
 
-- [WatchControl-0.1.3-TEST.zip](dist/WatchControl-0.1.3-TEST.zip) : version compilée pour Jellyfin 12.4.0.
-- Les sources sont disponibles dans ce dépôt. Cette version est une version de test.
+1. Dans le tableau de bord Jellyfin, ouvrir **Plugins > Dépôts**.
+2. Ajouter un dépôt nommé **Watch Control** avec l'URL suivante :
 
-## Installation
+```text
+https://raw.githubusercontent.com/floxiby/WatchControl-Jellyfin/main/manifest.json
+```
+
+3. Ouvrir le catalogue, sélectionner **Watch Control**, installer et redémarrer Jellyfin.
+4. Garder JavaScript Injector et Plugin Pages actifs pour les fonctionnalités Web.
+
+Le catalogue est alimenté après compilation, tests et publication de la [version GitHub](https://github.com/floxiby/WatchControl-Jellyfin/releases).
+
+## Installation manuelle
 
 1. Arrêter Jellyfin. Pour mettre à jour depuis une version précédente, remplacer son dossier de plugin par le nouveau dossier de version ; conserver les données et la configuration du plugin.
-2. Extraire l'archive binaire dans un nouveau dossier `WatchControl_0.1.3.0` du répertoire des plugins de Jellyfin. Sur une installation Windows classique, le répertoire est `C:\ProgramData\Jellyfin\Server\plugins` (adapter au répertoire de données réel).
+2. Extraire l'archive binaire dans un nouveau dossier `WatchControl_1.0.0.0` du répertoire des plugins de Jellyfin. Sur une installation Windows classique, le répertoire est `C:\ProgramData\Jellyfin\Server\plugins` (adapter au répertoire de données réel).
 3. Redémarrer Jellyfin. Pour l'interface Web, garder JavaScript Injector et Plugin Pages actifs (intégration automatique via leurs interfaces publiques, sur le modèle de Watch Finder).
 4. Actualiser le navigateur (Ctrl+F5), puis ouvrir Tableau de bord > Plugins > Watch Control. La page personnelle « Contenus masqués » est enregistrée auprès de Plugin Pages.
 5. Si les éléments Web n'apparaissent pas, vérifier les journaux : Watch Control indique le succès de chacun des deux enregistrements (Plugin Pages / JavaScript Injector).
@@ -52,7 +65,7 @@ Le filtre MVC utilise le compte authentifié de la requête. Une requête par cl
 
 Jellyfin Web applique également les retraits persistés sur les lignes reconnues, même lorsqu’une extension d’accueil utilise un autre endpoint. Le filtrage visuel complémentaire n’efface aucune donnée de lecture. Les clients Android TV, Swiftfin et autres clients natifs sont censés bénéficier du filtrage des endpoints serveur concernés. Ils ne reçoivent pas les boutons ou le texte supplémentaire injectés dans Jellyfin Web. Certaines listes sans paramètre d'exclusion serveur sont filtrées après pagination : elles peuvent présenter une page moins remplie et un compteur approximatif quand plusieurs pages existent. Les interfaces tierces qui utilisent d'autres endpoints ne sont pas garanties.
 
-Les fonctions sont testées au niveau du stockage, de la logique et du DOM simulé. Le chargement sur un serveur Jellyfin réel, la présence du filtre global MVC, l'identification des menus sur les différentes interfaces et la compatibilité des applications natives restent à vérifier lors de l'installation TEST.
+Les fonctions sont testées au niveau du stockage, de la logique et du DOM simulé. Le chargement sur un serveur Jellyfin réel, la présence du filtre global MVC, l'identification des menus sur les différentes interfaces et la compatibilité des applications natives restent à vérifier sur l’installation réelle.
 
 ## API de masquage (v0.1.2)
 

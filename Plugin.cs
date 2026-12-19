@@ -67,7 +67,7 @@ public sealed class Registration(ILogger<Registration> logger) : BackgroundServi
         for(int i=0;i<30&&!ct.IsCancellationRequested;i++)
         {
             try {if(!page)page=Register("Jellyfin.Plugin.PluginPages.PluginInterface","RegisterPage",new{Id="watch-control",Url="/WatchControl/page",DisplayText="Contenus masqués",Icon="visibility_off",Version=3});} catch(Exception e){logger.LogDebug(e,"Watch Control: Plugin Pages");}
-            try {if(!script)script=Register("Jellyfin.Plugin.JavaScriptInjector.PluginInterface","RegisterScript",new{id="watch-control",name="Watch Control",script=js,enabled=true,requiresAuthentication=true,pluginId=Plugin.PluginGuid,pluginName="Watch Control",pluginVersion="0.1.3.0"});} catch(Exception e){logger.LogDebug(e,"Watch Control: Injector");}
+            try {if(!script)script=Register("Jellyfin.Plugin.JavaScriptInjector.PluginInterface","RegisterScript",new{id="watch-control",name="Watch Control",script=js,enabled=true,requiresAuthentication=true,pluginId=Plugin.PluginGuid,pluginName="Watch Control",pluginVersion="1.0.0.0"});} catch(Exception e){logger.LogDebug(e,"Watch Control: Injector");}
             if(page&&script)break;
             await Task.Delay(5000,ct);
         }

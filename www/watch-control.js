@@ -1,7 +1,7 @@
 (function(){
 'use strict';
-if(window.__watchControlVersion==='0.1.3')return;
-window.__watchControlVersion='0.1.3';
+if(window.__watchControlVersion==='1.0.0')return;
+window.__watchControlVersion='1.0.0';
 const api=()=>window.ApiClient;
 const ID=/^[0-9a-f]{32}$/i;
 const norm=v=>String(v||'').replaceAll('-','').toLowerCase();

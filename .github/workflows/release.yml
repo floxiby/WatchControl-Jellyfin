@@ -1,0 +1,86 @@
+name: Build and publish Watch Control
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - manifest.json
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: watch-control-release-main
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Build and test server
+        run: |
+          set -o pipefail
+          dotnet build Jellyfin.Plugin.WatchControl.csproj -c Release | tee build-results.txt
+          dotnet run --project tests/WatchControl.Tests.csproj -c Release | tee server-results.txt
+      - name: Test Web interface
+        run: |
+          set -o pipefail
+          npm install --prefix "$RUNNER_TEMP/watch-control-tests" --no-save jsdom@31.3.0
+          NODE_PATH="$RUNNER_TEMP/watch-control-tests/node_modules" node tests/ui.test.cjs | tee ui-results.txt
+      - name: Package compiled plugin
+        run: |
+          set -euo pipefail
+          mkdir -p package release
+          version=$(python3 -c 'import json; print(json.load(open("meta.json"))["version"])')
+          cp bin/Release/net10.0/Jellyfin.Plugin.WatchControl.dll meta.json thumb.png README.md AUDIT.md package/
+          cat build-results.txt server-results.txt ui-results.txt > package/TEST-RESULTS.txt
+          (cd package && zip "../release/WatchControl-${version%.0}.zip" *)
+          unzip -t "release/WatchControl-${version%.0}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WatchControl-release
+          path: release/*.zip
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: WatchControl-release
+          path: release
+      - name: Publish stable release and catalogue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(python3 -c 'import json; print(json.load(open("meta.json"))["version"])')
+          tag="v${version%.0}"
+          archive="WatchControl-${version%.0}.zip"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            # Reuse the already published package, never replace stable assets.
+            mkdir -p existing
+            gh release download "$tag" --pattern "$archive" --dir existing
+            cp "existing/$archive" "release/$archive"
+          else
+            notes=$(python3 -c 'import json; print(json.load(open("meta.json"))["changelog"])')
+            gh release create "$tag" "release/$archive" --target "$GITHUB_SHA" --title "Watch Control ${version%.0}" --notes "$notes" --latest
+          fi
+          python3 scripts/update-manifest.py "release/$archive"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add manifest.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update Jellyfin catalogue for $tag"
+            git push origin HEAD:main
+          fi
