@@ -1,0 +1,40 @@
+<div data-watch-control-page class="wc-page">
+<style>
+.wc-page{padding:1rem 0 3rem;max-width:1400px;margin:auto}.wc-page *{box-sizing:border-box}.wc-page h1{margin:.4em 0 .7em}.wc-page [hidden]{display:none!important}.wc-toolbar{display:flex;gap:.65rem;flex-wrap:wrap;align-items:center;margin-bottom:1rem}.wc-toolbar input,.wc-toolbar select{color:inherit;background:#8882;border:1px solid #8885;border-radius:5px;padding:.65rem;font:inherit;min-width:0}.wc-toolbar input{flex:1;min-width:180px}.wc-toolbar select option{background:#292929;color:#fff}.wc-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:1.1rem}.wc-card{display:flex;flex-direction:column;min-width:0}.wc-card a{color:inherit;text-decoration:none}.wc-cover{aspect-ratio:2/3;border-radius:6px;background:#8882;display:grid;place-items:center;overflow:hidden}.wc-cover img{width:100%;height:100%;object-fit:cover}.wc-name{margin:.45rem 0 .2rem;overflow-wrap:anywhere;font-weight:600}.wc-meta{font-size:.84em;opacity:.73;margin:.2rem 0}.wc-card button{align-self:flex-start;margin:.25rem 0;padding:.55rem .65rem}.wc-header{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}.wc-empty{padding:2rem 0;opacity:.7}.wc-spinner{display:inline-block;width:1em;height:1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:wcspin .7s linear infinite;margin-right:.5rem}@keyframes wcspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.wc-spinner{animation:none}}
+</style>
+<div class="wc-header"><h1>Contenus masqués</h1><button type="button" class="emby-button button-flat" data-refresh>Actualiser</button></div>
+<div class="wc-toolbar"><input type="search" placeholder="Rechercher un titre" aria-label="Rechercher un titre" data-search><select data-type aria-label="Type de média"><option value="">Tous les types</option></select><select data-sort aria-label="Tri"><option value="recent">Plus récents</option><option value="old">Plus anciens</option><option value="name">Titre A–Z</option></select></div>
+<p data-status role="status" aria-live="polite"></p>
+<div class="wc-cards" data-cards></div>
+<script>
+(function(){
+const root=document.querySelector('[data-watch-control-page]');if(!root||root.dataset.wcInitialized)return;root.dataset.wcInitialized='1';
+const q=s=>root.querySelector(s),el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
+const types={Movie:'Film',Series:'Série',Season:'Saison',Episode:'Épisode',Audio:'Musique',MusicAlbum:'Album',MusicArtist:'Artiste',Book:'Livre',AudioBook:'Livre audio',BoxSet:'Collection',Playlist:'Playlist',Video:'Vidéo',MusicVideo:'Clip',Folder:'Dossier'};
+const session=window.ApiClient?.accessToken?.();
+let entries=[],busy=false;
+async function request(path,body){const a=window.ApiClient,t=a?.accessToken?.();if(!t||t!==session)throw Error('Session modifiée. Rechargez la page.');const r=await fetch(a.getUrl('WatchControl/'+path),{method:body===undefined?'GET':'POST',headers:{Authorization:'MediaBrowser Token="'+t+'"',Accept:'application/json',...(body===undefined?{}:{'Content-Type':'application/json'})},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});if(a.accessToken()!==session)throw Error('Session modifiée.');const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'HTTP '+r.status);return d}
+function status(t,loading=false){const n=q('[data-status]');n.replaceChildren();if(loading)n.append(el('span',null,'wc-spinner'));n.append(document.createTextNode(t))}
+function typeOptions(){const n=q('[data-type]'),old=n.value;n.replaceChildren(new Option('Tous les types',''));for(const t of [...new Set(entries.map(e=>e.media?.type).filter(Boolean))].sort((a,b)=>(types[a]||a).localeCompare(types[b]||b)))n.add(new Option(types[t]||t,t));n.value=[...n.options].some(o=>o.value===old)?old:''}
+function render(){
+ let term=q('[data-search]').value.toLocaleLowerCase().trim(),type=q('[data-type]').value,sort=q('[data-sort]').value;
+ const list=entries.filter(e=>(!term||(e.media?.name||'Média indisponible').toLocaleLowerCase().includes(term))&&(!type||e.media?.type===type));
+ list.sort((a,b)=>sort==='name'?(a.media?.name||'').localeCompare(b.media?.name||'','fr'):sort==='old'?new Date(a.created)-new Date(b.created):new Date(b.created)-new Date(a.created));
+ const host=q('[data-cards]');host.replaceChildren();
+ for(const entry of list){
+  const c=el('article',null,'wc-card'),m=entry.media,id=entry.itemId.replaceAll('-',''),cover=el('div',null,'wc-cover');
+  if(m){let a=el('a');a.href='#/details?id='+encodeURIComponent(id);a.setAttribute('aria-label',m.name);let img=el('img');img.alt='';img.loading='lazy';img.src=window.ApiClient.getUrl('Items/'+id+'/Images/Primary',{maxWidth:320,quality:85});img.onerror=()=>{img.remove();cover.append(el('span','Aucune affiche','wc-meta'))};cover.append(img);a.append(cover,el('div',m.name,'wc-name'));c.append(a)}
+  else{cover.append(el('span','Indisponible','wc-meta'));c.append(cover,el('div','Média indisponible','wc-name'))}
+  c.append(el('div',[types[m?.type]||m?.type,m?.year].filter(Boolean).join(' · '),'wc-meta'),el('div',new Date(entry.created).toLocaleDateString(),'wc-meta'));
+  const b=el('button','Afficher','emby-button raised');b.type='button';
+  b.onclick=async()=>{b.disabled=true;try{await request('change',{itemId:entry.itemId,scope:entry.scope,hide:false});entries=entries.filter(x=>x.itemId!==entry.itemId||x.scope!==entry.scope);typeOptions();render()}catch(e){status(e.message);b.disabled=false}};
+  c.append(b);host.append(c)
+ }
+ if(!list.length)host.append(el('p',entries.length?'Aucun résultat pour ces filtres.':'Aucun contenu masqué.','wc-empty'));
+ status(list.length+' contenu'+(list.length!==1?'s':'')+(list.length!==entries.length?' sur '+entries.length:''))
+}
+async function refresh(){if(busy)return;busy=true;q('[data-refresh]').disabled=true;status('Chargement…',true);try{const d=await request('items');entries=(d.items||[]).filter(e=>e.scope==='global');typeOptions();render()}catch(e){status(e.message)}finally{busy=false;q('[data-refresh]').disabled=false}}
+q('[data-refresh]').onclick=refresh;q('[data-search]').oninput=render;for(const s of ['type','sort'])q('[data-'+s+']').onchange=render;refresh();
+})();
+</script>
+</div>

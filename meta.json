@@ -1,0 +1,14 @@
+{
+  "guid": "a41b1d87-ac5d-4c0b-a8c0-6a906c570a58",
+  "name": "Watch Control",
+  "overview": "Masquage et progression des médias",
+  "description": "Masquage personnel, retrait de Continuer à regarder et À suivre sans perte de progression, et informations de visionnage.",
+  "owner": "floxiby",
+  "category": "General",
+  "version": "0.1.3.0",
+  "targetAbi": "12.4.0.0",
+  "status": "Active",
+  "autoUpdate": false,
+  "changelog": "Nettoyage automatique quotidien des références supprimées, audit et optimisations du stockage, du filtre serveur et de l’interface Web.",
+  "imagePath": "thumb.png"
+}

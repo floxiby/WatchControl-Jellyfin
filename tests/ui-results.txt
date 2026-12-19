@@ -1,0 +1,16 @@
+OK progression média au clic, métadonnées natives conservées, bouton masquer/restaurer.
+OK menu contextuel : Continuer à regarder → resume.
+OK menu contextuel : Reprendre la lecture → resume.
+OK menu contextuel : Continue Watching → resume.
+OK menu contextuel : identifiant natif → resume.
+OK menu contextuel : titre imbriqué → resume.
+OK menu contextuel : titre ARIA → resume.
+OK menu contextuel : À suivre → nextUp.
+OK menu contextuel : Ajouts récents → none.
+OK menu contextuel : section voisine → none.
+OK retrait désactivé : seul le masquage est présent.
+OK persistance après actualisation, autre section intacte, rendu différé et réapparition.
+OK page dédiée : masquages globaux uniquement, restauration individuelle.
+OK progression série, trois modes.
+OK administration par onglets, restauration utilisateur et réinitialisation par catégorie.
+OK nettoyage manuel et enregistrement de configuration.

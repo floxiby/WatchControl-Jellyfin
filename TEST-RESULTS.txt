@@ -1,0 +1,76 @@
+Watch Control 0.1.3 TEST
+Compilation Release : .NET SDK 10.0.100, références Jellyfin 12.4.0.
+0 erreur et 0 avertissement pour la DLL.
+50 tests C# et 16 scénarios DOM jsdom réussis.
+Tests C# exécutés avec les dépendances résolues du précédent build local, car plusieurs paquets NuGet transitoires n’étaient plus présents dans le cache.
+
+OK état initial vide
+OK masquage enregistré
+OK masquage idempotent
+OK isolation des comptes
+OK catégories indépendantes
+OK contrat Watch Finder: uniquement masquages globaux
+OK lecture d’un épisode: restauration des deux retraits de série
+OK lecture conserve le masquage global
+OK lecture d’un autre compte sans effet
+OK lecture d’un film restaure son retrait
+OK API personnelle : uniquement les masquages globaux
+OK API : propagation aux épisodes et saisons
+OK API : isolation entre comptes
+OK page personnelle : retraits d’accueil exclus côté serveur
+OK accueil : retrait individuel conservé
+OK accueil : retrait d’une ligne indépendant de l’autre
+OK API : autre utilisateur réservé à l’administrateur
+OK API : consultation administrateur autorisée
+OK API : rejet des clés API sans compte
+OK API accueil : retrait effectif d’un épisode
+OK retrait distinct du masquage global
+OK retrait désactivé : liste vide
+OK routes de reprise normalisées
+OK scope limité aux endpoints dédiés
+OK contrat public et compatibilité Watch Finder
+OK persistance après redémarrage
+OK restauration manuelle
+OK restauration limitée au média
+OK réinitialisation par catégorie
+OK nettoyage médias et comptes supprimés
+OK nettoyage déduplique les recherches média
+OK nettoyage sans références obsolètes ne modifie pas le fichier
+OK échec de consultation ne supprime aucune référence
+OK annulation du nettoyage sans modification
+OK nettoyage préserve une référence recréée pendant la consultation
+OK compte supprimé sans recherche des médias
+OK tâche quotidienne native à 04 h
+OK tâche automatique conserve le média existant et le compte désactivé
+OK écritures concurrentes sérialisées
+OK réinitialisation des statistiques
+OK statistiques réinitialisées sans restaurer les contenus
+OK filtrage de l’épisode d’une série masquée
+OK filtrage de l’épisode d’une saison masquée
+OK média indépendant inchangé
+OK désactivation du masquage
+OK délai de reprise configurable
+OK reprise abandonnée au-delà du délai
+OK limite exacte et absence de date préservées
+OK délai désactivé sans effet
+OK fichier illisible protégé contre écrasement
+50 tests réussis.
+
+OK progression média au clic, métadonnées natives conservées, bouton masquer/restaurer.
+OK menu contextuel : Continuer à regarder → resume.
+OK menu contextuel : Reprendre la lecture → resume.
+OK menu contextuel : Continue Watching → resume.
+OK menu contextuel : identifiant natif → resume.
+OK menu contextuel : titre imbriqué → resume.
+OK menu contextuel : titre ARIA → resume.
+OK menu contextuel : À suivre → nextUp.
+OK menu contextuel : Ajouts récents → none.
+OK menu contextuel : section voisine → none.
+OK retrait désactivé : seul le masquage est présent.
+OK persistance après actualisation, autre section intacte, rendu différé et réapparition.
+OK page dédiée : masquages globaux uniquement, restauration individuelle.
+OK progression série, trois modes.
+OK administration par onglets, restauration utilisateur et réinitialisation par catégorie.
+OK nettoyage manuel et enregistrement de configuration.
+
+Limite : aucun démarrage de Jellyfin réel, ni profilage de charge.
